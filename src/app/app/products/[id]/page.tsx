@@ -28,7 +28,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
             {p.images.map((im, i) => (
               <div key={im.id} className="overflow-hidden rounded-lg border border-border">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
+                
                 <img src={urls[i]} alt={ANGLE_LABEL[im.angle]} className="aspect-square w-full object-cover" />
                 <div className="flex items-center">
                   <AngleSelect value={im.angle} action={updateImage.bind(null, im.id)} />

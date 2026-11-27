@@ -27,7 +27,7 @@ export default async function ProductsPage() {
             <Link key={p.id} href={`/app/products/${p.id}`}>
               <Card className="group overflow-hidden p-0 transition hover:border-muted">
                 <div className="aspect-[4/3] bg-surface-2">
-                  {covers[i] && /* eslint-disable-next-line @next/next/no-img-element */ <img src={covers[i]!} alt="" className="size-full object-cover transition group-hover:scale-[1.02]" />}
+                  {covers[i] && <img src={covers[i]!} alt="" className="size-full object-cover transition group-hover:scale-[1.02]" />}
                 </div>
                 <div className="p-4">
                   <div className="flex items-start justify-between gap-2">

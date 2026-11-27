@@ -58,7 +58,7 @@ export function ProductForm({ product }: { product?: ProductInitial }) {
             <div className="mt-4 grid grid-cols-2 gap-3">
               {imgs.map((im) => (
                 <div key={im.id} className="relative overflow-hidden rounded-lg border border-border">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  
                   <img src={im.preview} alt="" className="aspect-square w-full object-cover" />
                   {!im.key && !im.error && <div className="absolute inset-0 grid place-items-center bg-black/60 text-xs"><Loader2 className="size-4 animate-spin" />{im.pct}%</div>}
                   {im.error && <div className="absolute inset-0 grid place-items-center bg-bad/70 p-2 text-center text-xs">{im.error}</div>}

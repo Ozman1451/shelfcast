@@ -80,7 +80,7 @@ export function PostForm({ init }: { init: PostFormInit }) {
             <Label>Custom thumbnail (optional)</Label>
             {thumb ? (
               <div className="relative">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
+                
                 <img src={thumb.url} alt="" className="aspect-video w-full rounded-lg object-cover" />
                 <button type="button" onClick={() => setThumb(null)} className="absolute right-2 top-2 rounded-full bg-black/70 p-1"><X className="size-3" /></button>
               </div>

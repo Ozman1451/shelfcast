@@ -17,7 +17,7 @@ const schema = z.object({
 export async function saveSettings(_: unknown, fd: FormData) {
   const user = await requireUser();
   const p = schema.safeParse(Object.fromEntries(fd));
-  if (!p.success) return { error: p.error.issues[0].path[0] + ": " + p.error.issues[0].message };
+  if (!p.success) return { error: `${String(p.error.issues[0].path[0])}: ${p.error.issues[0].message}` };
   try { new Intl.DateTimeFormat("en", { timeZone: p.data.timezone }); } catch { return { error: "Unknown timezone" }; }
   await prisma.user.update({ where: { id: user.id }, data: { ...p.data, shopUrl: p.data.shopUrl || null, whatsapp: p.data.whatsapp || null } });
   revalidatePath("/app");

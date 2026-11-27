@@ -74,7 +74,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
             <p className="px-4 py-3 text-sm text-muted">{post.video.title}{post.video.product ? ` · ${post.video.product.name}` : ""}</p>
           </Card>
           {post.thumbnailKey && (
-            <Card className="p-3"><p className="mb-2 text-xs uppercase text-muted">Thumbnail</p>{/* eslint-disable-next-line @next/next/no-img-element */}<img src={await presignGet(post.thumbnailKey)} alt="" className="w-full rounded-lg" /></Card>
+            <Card className="p-3"><p className="mb-2 text-xs uppercase text-muted">Thumbnail</p><img src={await presignGet(post.thumbnailKey)} alt="" className="w-full rounded-lg" /></Card>
           )}
           <Card>
             <p className="mb-3 text-sm font-medium">Activity</p>

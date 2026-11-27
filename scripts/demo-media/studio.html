@@ -1,0 +1,76 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;width:1200px;height:1200px;overflow:hidden;font-family:Georgia,serif}
+.stage{width:1200px;height:1200px;position:relative;display:grid;place-items:center}
+svg{width:1200px;height:1200px}
+</style></head><body><div class="stage" id="s"></div>
+<script>
+const q=new URLSearchParams(location.search), P=q.get("p"), A=q.get("a");
+const BG={bag:["#f3e7da","#d9c3ab"],earrings:["#e9eef4","#c4cfdc"],attar:["#f6ead3","#d8be8e"],candle:["#eee9e4","#cbbfb3"]}[P];
+const defs=`<defs>
+<radialGradient id="bg" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="${BG[0]}"/><stop offset="1" stop-color="${BG[1]}"/></radialGradient>
+<radialGradient id="sh" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="leather" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a8653a"/><stop offset=".55" stop-color="#7f4423"/><stop offset="1" stop-color="#5a2d15"/></linearGradient>
+<linearGradient id="leather2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d4f2b"/><stop offset="1" stop-color="#5e3018"/></linearGradient>
+<linearGradient id="silver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".4" stop-color="#c9ced6"/><stop offset=".7" stop-color="#8a929e"/><stop offset="1" stop-color="#e8ebef"/></linearGradient>
+<linearGradient id="glass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a3b0c" stop-opacity=".9"/><stop offset=".3" stop-color="#d08a2c" stop-opacity=".85"/><stop offset=".55" stop-color="#f6c66a" stop-opacity=".9"/><stop offset="1" stop-color="#8a4510" stop-opacity=".95"/></linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe7a1"/><stop offset=".5" stop-color="#c99a2e"/><stop offset="1" stop-color="#7d5a12"/></linearGradient>
+<linearGradient id="jar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3b4a42"/><stop offset=".35" stop-color="#6f8a7c"/><stop offset=".6" stop-color="#9fb8aa"/><stop offset="1" stop-color="#34443b"/></linearGradient>
+<linearGradient id="wax" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#e9dcc6"/></linearGradient>
+<radialGradient id="flame" cx="50%" cy="70%" r="60%"><stop offset="0" stop-color="#fff7c2"/><stop offset=".5" stop-color="#ffb52e"/><stop offset="1" stop-color="#ff6a00" stop-opacity="0"/></radialGradient>
+<radialGradient id="gem" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ffd1dc"/><stop offset=".5" stop-color="#d0315b"/><stop offset="1" stop-color="#6e0f2a"/></radialGradient>
+<filter id="soft"><feGaussianBlur stdDeviation="2"/></filter>
+</defs>`;
+const shadow=(w=520)=>`<ellipse cx="600" cy="1010" rx="${w/2}" ry="44" fill="url(#sh)"/>`;
+const stitch=(d)=>`<path d="${d}" fill="none" stroke="#e8c9a3" stroke-width="4" stroke-dasharray="14 10" opacity=".8"/>`;
+function bag(view){
+ const back=view==="back";
+ return `${shadow(620)}
+ <path d="M420 470 C420 250 780 250 780 470" fill="none" stroke="url(#leather2)" stroke-width="40" stroke-linecap="round"/>
+ <path d="M470 470 C470 320 730 320 730 470" fill="none" stroke="#4b2410" stroke-width="10" opacity=".35"/>
+ <path d="M330 470 L870 470 L920 990 L280 990 Z" fill="url(#leather)"/>
+ <path d="M330 470 L870 470 L878 540 L322 540 Z" fill="#000" opacity=".12"/>
+ ${stitch("M340 500 L860 500")}${stitch("M318 560 L295 960 L905 960 L882 560")}
+ ${back?`<rect x="430" y="620" width="340" height="230" rx="16" fill="#000" opacity=".12"/>${stitch("M445 635 L755 635 L755 835 L445 835 Z")}`:`<path d="M360 470 L840 470 L800 700 Q600 760 400 700 Z" fill="#6a3519"/>${stitch("M385 490 L815 490 L782 680 Q600 735 418 680 Z")}<circle cx="600" cy="705" r="26" fill="url(#gold)"/><text x="600" y="900" text-anchor="middle" fill="#f1d9b8" font-size="46" letter-spacing="10" opacity=".85">NOOR</text>`}
+ <path d="M350 470 L420 470 L410 990 L300 990 Z" fill="#fff" opacity=".06"/>`;
+}
+function earrings(){
+ const one=(x)=>`<g transform="translate(${x},0)">
+  <path d="M0 250 q-36 0 -36 40 q0 34 36 46" fill="none" stroke="url(#silver)" stroke-width="10"/>
+  <circle cx="0" cy="360" r="34" fill="url(#silver)"/><circle cx="0" cy="360" r="15" fill="url(#gem)"/>
+  <path d="M-120 560 Q0 380 120 560 Z" fill="url(#silver)"/>
+  <path d="M-120 560 Q0 600 120 560" fill="none" stroke="#7b838f" stroke-width="6"/>
+  ${[...Array(9)].map((_,i)=>{const a=-110+i*27.5;return `<line x1="${a}" y1="565" x2="${a*1.05}" y2="640" stroke="#aab1bb" stroke-width="4"/><circle cx="${a*1.05}" cy="652" r="11" fill="url(#silver)"/>`}).join("")}
+  <path d="M-80 520 Q0 420 80 520" fill="none" stroke="#fff" stroke-width="5" opacity=".7"/>
+  <circle cx="0" cy="470" r="12" fill="url(#gem)"/>
+ </g>`;
+ return `${shadow(520)}<rect x="250" y="700" width="700" height="300" rx="40" fill="#1e2a3a"/><rect x="250" y="700" width="700" height="40" rx="20" fill="#2c3b50"/><g transform="translate(0,90)">${one(460)}${one(740)}</g>`;
+}
+function attar(view){
+ return `${shadow(380)}
+ <rect x="520" y="230" width="160" height="120" rx="16" fill="url(#gold)"/>
+ <path d="M560 230 Q600 120 640 230" fill="url(#gold)"/>
+ <rect x="545" y="350" width="110" height="70" fill="url(#gold)"/>
+ <path d="M600 420 C390 470 390 520 420 760 Q450 990 600 990 Q750 990 780 760 C810 520 810 470 600 420 Z" fill="url(#glass)"/>
+ <path d="M470 560 Q450 760 520 920" fill="none" stroke="#fff" stroke-width="14" opacity=".35" stroke-linecap="round"/>
+ ${view==="back"?`<g opacity=".8"><rect x="500" y="640" width="200" height="140" rx="10" fill="#fff8e8"/><text x="600" y="690" text-anchor="middle" font-size="26" fill="#6b3d0c">Oud &amp; Rose</text><text x="600" y="730" text-anchor="middle" font-size="20" fill="#6b3d0c">12 ml · alcohol-free</text></g>`:`<path d="M600 560 l40 70 l-40 70 l-40 -70 z" fill="url(#gold)" opacity=".9"/><text x="600" y="820" text-anchor="middle" font-size="40" fill="#fff4dc" letter-spacing="6">ATTAR</text>`}`;
+}
+function candle(view){
+ return `${shadow(500)}
+ <ellipse cx="600" cy="420" rx="230" ry="50" fill="#26322c"/>
+ <path d="M370 420 L370 930 Q600 1010 830 930 L830 420 Z" fill="url(#jar)"/>
+ <ellipse cx="600" cy="470" rx="215" ry="44" fill="url(#wax)"/>
+ <line x1="600" y1="470" x2="600" y2="400" stroke="#222" stroke-width="7"/>
+ ${view==="detail"?"":`<ellipse cx="600" cy="350" rx="32" ry="70" fill="url(#flame)"/>`}
+ <rect x="430" y="610" width="340" height="200" rx="14" fill="#f4efe6"/>
+ <text x="600" y="680" text-anchor="middle" font-size="34" fill="#2f3b34" letter-spacing="4">SANDALWOOD</text>
+ <text x="600" y="730" text-anchor="middle" font-size="22" fill="#5f6d64">hand-poured soy · 40 h</text>
+ <path d="M400 460 L400 900" stroke="#fff" stroke-width="16" opacity=".18" stroke-linecap="round"/>`;
+}
+const draw={bag,earrings,attar,candle}[P];
+let g=draw(A), tf="";
+if(A==="left") tf="translate(600 0) scale(.62 1) translate(-600 0)";
+if(A==="detail") tf="translate(600 600) scale(2.1) translate(-600 -560)";
+if(A==="lifestyle") tf="translate(600 640) scale(.8) rotate(-8) translate(-600 -600)";
+const extra = A==="lifestyle" ? `<rect x="0" y="880" width="1200" height="320" fill="#000" opacity=".12"/><circle cx="1040" cy="200" r="120" fill="#fff" opacity=".25" filter="url(#soft)"/>` : "";
+document.getElementById("s").innerHTML=`<svg viewBox="0 0 1200 1200" xmlns="http://www.w3.org/2000/svg">${defs}<rect width="1200" height="1200" fill="url(#bg)"/>${extra}<g transform="${tf}">${g}</g></svg>`;
+</script></body></html>

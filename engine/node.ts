@@ -26,7 +26,8 @@ async function runMap(t: MapTask) {
   for (let i = text.indexOf("\n"); i !== -1; i = text.indexOf("\n", start)) {
     mapLine(text.slice(start, i), emit);
     start = i + 1;
-    if (++records % 50000 === 0) port.postMessage({ type: "progress", id, taskId: t.taskId, records });
+    // progress doubles as a heartbeat: a busy loop would otherwise starve the heartbeat timer
+    if (++records % 25000 === 0 && !crashed) port.postMessage({ type: "progress", id, taskId: t.taskId, records });
   }
   // partition the combined output for the shuffle
   const parts: [string, Vec][][] = Array.from({ length: t.partitions }, () => []);
@@ -52,6 +53,7 @@ async function runReduce(t: ReduceTask) {
     const s = await fs.readFile(f, "utf8"); // "network fetch" from the map node's scratch space
     bytes += s.length;
     reduceInto(acc, JSON.parse(s));
+    if (!crashed) port.postMessage({ type: "hb", id, rss: process.memoryUsage().rss });
   }
   const dir = path.join(scratch, "out", t.jobId);
   await fs.mkdir(dir, { recursive: true });

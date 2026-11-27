@@ -18,8 +18,13 @@ const eslintConfig = [
       "out/**",
       "build/**",
       "next-env.d.ts",
+      "brag-output/**",
+      "engine-data/**",
+      "uploads/**",
     ],
   },
+  // media comes from short-lived presigned R2 URLs, so next/image optimisation doesn't apply
+  { rules: { "@next/next/no-img-element": "off" } },
 ];
 
 export default eslintConfig;

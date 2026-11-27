@@ -8,7 +8,7 @@
  *  5. REDUCE: one task per partition fetches its partition from every map output
  *  6. COMMIT: reduce output is collected and verified against the ingest checksums
  *
- * Fault tolerance: a node that misses heartbeats for 1.5 s is declared dead. Its running task,
+ * Fault tolerance: a node that misses heartbeats for 2.5 s is declared dead. Its running task,
  * and any finished map task whose output lived on its scratch disk, are re-executed on a
  * live node that holds a replica of the block. With replication ≥ 2 the job still finishes
  * with identical results.
@@ -41,7 +41,7 @@ export interface RunOptions {
   pollKills?: () => Promise<number[]>; onState?: (s: ClusterState) => void | Promise<void>; quiet?: boolean;
 }
 
-const HEARTBEAT_TIMEOUT = 1500;
+const HEARTBEAT_TIMEOUT = 2500;
 const NODE_FILE = path.join(__dirname, "node.ts");
 // worker_threads don't inherit the tsx loader: bootstrap it, then load the node module
 const BOOT = `require("tsx/cjs/api").register(); require(${JSON.stringify(NODE_FILE)});`;
@@ -98,8 +98,8 @@ export async function runJob(opts: RunOptions): Promise<{ results: Map<string, V
 
   function onMessage(n: Internal, m: { type: string; [k: string]: unknown }) {
     if (n.view.status === "dead") return;
+    n.lastHb = Date.now(); // any message from a node proves it is alive
     if (m.type === "hb") {
-      n.lastHb = Date.now();
       n.view.rssMb = Math.round((m.rss as number) / 1048576);
       if (n.view.status === "starting") { n.view.status = "idle"; schedule(); }
     } else if (m.type === "progress") {
