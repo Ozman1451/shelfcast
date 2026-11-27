@@ -9,7 +9,7 @@
 ## ▶️ Launch video
 
 <!-- brag:start -->
-_Video coming soon (`docs/media/brag.mp4`)._
+https://github.com/user-attachments/assets/c12a61ed-0a27-4685-9aa7-7fc4dc9cf7f7
 <!-- brag:end -->
 
 ## What it does
