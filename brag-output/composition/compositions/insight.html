@@ -1,0 +1,57 @@
+<template>
+  <style>
+    @font-face { font-family: "Geist"; src: url("assets/fonts/geist-latin.woff2") format("woff2"); font-weight: 100 900; }
+    @font-face { font-family: "Geist Mono"; src: url("assets/fonts/geist-mono-latin.woff2") format("woff2"); font-weight: 100 900; }
+    #root { position: absolute; inset: 0; font-family: "Geist", sans-serif; color: #eeeef3; }
+    .g { background: linear-gradient(90deg, #ff5a5f, #ffb547); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    #in-l { position: absolute; left: 150px; top: 300px; width: 640px; }
+    #in-l .lb { font-family: "Geist Mono", monospace; font-size: 28px; letter-spacing: 0.2em; color: #8b8b9c; text-transform: uppercase; }
+    #in-slot { margin-top: 22px; font-size: 150px; font-weight: 680; letter-spacing: -0.05em; line-height: 1; }
+    #in-lift { margin-top: 30px; font-size: 44px; font-weight: 560; letter-spacing: -0.02em; }
+    #in-lift b { font-family: "Geist Mono", monospace; }
+    #in-src { margin-top: 26px; font-family: "Geist Mono", monospace; font-size: 28px; color: #8b8b9c; line-height: 1.5; }
+    #in-heat { position: absolute; left: 860px; top: 250px; width: 920px; }
+    #in-heat .ttl { font-size: 28px; color: #9a9aab; height: 36px; margin-bottom: 18px; }
+    #in-grid { display: grid; grid-template-columns: 56px repeat(24, 1fr); gap: 5px; }
+    #in-grid .d { font-family: "Geist Mono", monospace; font-size: 20px; color: #8b8b9c; line-height: 46px; }
+    #in-grid .c { height: 46px; border-radius: 6px; }
+    #in-grid .hh { font-family: "Geist Mono", monospace; font-size: 16px; color: #6c6c7c; text-align: center; height: 24px; line-height: 24px; }
+    #in-ring { position: absolute; border: 3px solid #fff; border-radius: 9px; box-shadow: 0 0 24px #ffb547; }
+  </style>
+  <div id="root" data-composition-id="insight" data-width="1920" data-height="1080">
+    <div id="in-l">
+      <div class="lb">Best time to post</div>
+      <div id="in-slot" class="g"></div>
+      <div id="in-lift"></div>
+      <div id="in-src"></div>
+    </div>
+    <div id="in-heat"><div class="ttl">Average views per video, by the hour it went live</div><div id="in-grid" data-layout-ignore></div><div id="in-ring"></div></div>
+  </div>
+  <script>
+    (function () {
+      const SC = window.SC, DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      document.getElementById("in-slot").textContent = SC.best.label;
+      document.getElementById("in-lift").innerHTML = `<b>${SC.best.lift.toFixed(1)}×</b> your average views`;
+      document.getElementById("in-src").innerHTML = `MapReduce over ${(SC.events / 1e6).toFixed(1)}M events<br>suggested in the schedule form automatically`;
+      const g = document.getElementById("in-grid");
+      const max = Math.max(...SC.heat.map((c) => c[2]));
+      const m = new Map(SC.heat.map((c) => [c[0] + "-" + c[1], c[2]]));
+      let html = "<div></div>" + [...Array(24).keys()].map((h) => `<div class="hh">${h % 3 === 0 ? h : ""}</div>`).join("");
+      DOW.forEach((d, di) => {
+        html += `<div class="d">${d}</div>`;
+        for (let h = 0; h < 24; h++) { const v = m.get(di + "-" + h); html += `<div class="c" data-x="${h}" data-y="${di}" style="background:${v ? `rgba(255,90,95,${0.08 + (v / max) * 0.92})` : "#1a1a24"}"></div>`; }
+      });
+      g.innerHTML = html;
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#in-l > *", { opacity: 0, y: 18, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.3, ease: "power4.out", stagger: 0.12 }, 0.4);
+      tl.fromTo("#in-heat .ttl", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.05);
+      tl.fromTo("#in-grid .c", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)", stagger: { each: 0.0035, grid: [7, 24], from: "start", axis: "x" } }, 0.1);
+      // ring around the best cell: geometry is computed from the fixed grid, not measured
+      const CW = (920 - 56 - 24 * 5) / 24, ring = document.getElementById("in-ring");
+      Object.assign(ring.style, { left: 56 + 5 + SC.best.hour * (CW + 5) - 6 + "px", top: 54 + 24 + 5 + SC.best.dow * (46 + 5) - 6 + "px", width: CW + 12 + "px", height: 46 + 12 + "px" });
+      tl.fromTo("#in-ring", { opacity: 0, scale: 2.2 }, { opacity: 1, scale: 1, duration: 0.45, ease: "expo.out" }, 0.5);
+      tl.to(["#in-l", "#in-heat"], { opacity: 0, filter: "blur(10px)", duration: 0.22, ease: "power3.in" }, 3.96);
+      window.__timelines["insight"] = tl;
+    })();
+  </script>
+</template>

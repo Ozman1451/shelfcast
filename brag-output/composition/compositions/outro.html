@@ -1,0 +1,34 @@
+<template>
+  <style>
+    @font-face { font-family: "Geist"; src: url("assets/fonts/geist-latin.woff2") format("woff2"); font-weight: 100 900; }
+    @font-face { font-family: "Geist Mono"; src: url("assets/fonts/geist-mono-latin.woff2") format("woff2"); font-weight: 100 900; }
+    #root { position: absolute; inset: 0; font-family: "Geist", sans-serif; color: #eeeef3; }
+    .g { background: linear-gradient(90deg, #ff5a5f, #ffb547); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    #ou-line { position: absolute; left: 0; right: 0; top: 250px; text-align: center; font-size: 84px; font-weight: 650; letter-spacing: -0.035em; }
+    #ou-line span { display: inline-block; }
+    #ou-mark { position: absolute; left: 0; right: 0; top: 470px; display: flex; justify-content: center; align-items: center; gap: 30px; font-size: 120px; font-weight: 650; letter-spacing: -0.04em; }
+    #ou-logo { width: 130px; height: 130px; border-radius: 34px; background: linear-gradient(90deg, #ff5a5f, #ffb547); display: grid; place-items: center; box-shadow: 0 20px 80px -10px #ff5a5faa; }
+    #ou-stats { position: absolute; left: 0; right: 0; top: 700px; text-align: center; font-family: "Geist Mono", monospace; font-size: 30px; color: #b5b5c3; }
+    #ou-credit { position: absolute; left: 0; right: 0; top: 790px; text-align: center; font-size: 28px; color: #8b8b9c; }
+  </style>
+  <div id="root" data-composition-id="outro" data-width="1920" data-height="1080">
+    <h1 id="ou-line"><span>Make</span> <span>the</span> <span>video.</span> <span class="g">We'll post it.</span></h1>
+    <div id="ou-mark"><div id="ou-logo"><svg width="56" height="56" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="#0b0b10"/></svg></div>ShelfCast</div>
+    <div id="ou-stats"></div>
+    <div id="ou-credit">Built by Usman · YouTube automation course project</div>
+  </div>
+  <script>
+    (function () {
+      const SC = window.SC;
+      document.getElementById("ou-stats").textContent = `YouTube Data API · Google OAuth · Cloudflare R2 · MapReduce on ${(SC.events / 1e6).toFixed(0)}M events`;
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#ou-line span", { opacity: 0, y: 14, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.2, ease: "power4.out", stagger: 0.08 }, 0.5);
+      // wordmark on the beat 42.12 (abs) → 2.11 local
+      tl.fromTo("#ou-mark", { opacity: 0, scale: 0.85, filter: "blur(12px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.6, ease: "expo.out" }, 2.08);
+      tl.fromTo("#ou-stats", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 2.7);
+      tl.fromTo("#ou-credit", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 3.1);
+      tl.to(["#ou-line", "#ou-mark", "#ou-stats", "#ou-credit"], { opacity: 0, duration: 0.8, ease: "power2.in" }, 5.9);
+      window.__timelines["outro"] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,54 @@
+<template>
+  <style>
+    @font-face { font-family: "Geist"; src: url("assets/fonts/geist-latin.woff2") format("woff2"); font-weight: 100 900; }
+    @font-face { font-family: "Geist Mono"; src: url("assets/fonts/geist-mono-latin.woff2") format("woff2"); font-weight: 100 900; }
+    #root { position: absolute; inset: 0; font-family: "Geist", sans-serif; color: #eeeef3; }
+    .g { background: linear-gradient(90deg, #ff5a5f, #ffb547); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    #en-t { position: absolute; left: 0; right: 0; top: 130px; text-align: center; font-size: 76px; font-weight: 650; letter-spacing: -0.035em; white-space: nowrap; }
+    #en-t span { display: inline-block; }
+    #en-num { font-family: "Geist Mono", monospace; letter-spacing: -0.05em; }
+    #en-nodes { position: absolute; left: 260px; right: 260px; top: 330px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 34px; }
+    .nd { background: #13131b; border: 1.5px solid #2a2a36; border-radius: 22px; padding: 24px; box-shadow: 0 24px 60px rgba(0,0,0,.5); }
+    .nd h4 { font-family: "Geist Mono", monospace; font-size: 28px; font-weight: 500; display: flex; align-items: center; gap: 12px; }
+    .nd h4 i { width: 14px; height: 14px; border-radius: 50%; }
+    .nd .blks { margin-top: 20px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .nd .blks s { display: block; height: 38px; border-radius: 6px; }
+    #en-cap { position: absolute; left: 0; right: 0; top: 860px; text-align: center; font-family: "Geist Mono", monospace; font-size: 30px; color: #9a9aab; letter-spacing: 0.02em; }
+    #en-cap b { color: #eeeef3; font-weight: 500; }
+  </style>
+  <div id="root" data-composition-id="eng" data-width="1920" data-height="1080">
+    <h1 id="en-t"><span>Then</span> <span>it</span> <span>learns</span> <span>from</span> <span id="en-num" class="g">0</span> <span>events.</span></h1>
+    <div id="en-nodes"></div>
+    <div id="en-cap"></div>
+  </div>
+  <script>
+    (function () {
+      const SC = window.SC;
+      const COL = ["#ff5a5f", "#ffb547", "#34d399", "#60a5fa"];
+      const N = 4, wrap = document.getElementById("en-nodes");
+      // real block placement: disk d → node d mod 4, each block on `replication` consecutive disks
+      const per = [[], [], [], []];
+      SC.blocks.forEach((b) => b.replicas.forEach((d, r) => per[d % N].push({ id: b.id, primary: r === 0 })));
+      per.forEach((list, n) => {
+        const el = document.createElement("div");
+        el.className = "nd";
+        el.innerHTML = `<h4><i style="background:${COL[n]}"></i>node-${n}</h4><div class="blks">${list.slice(0, 15).map((b) => `<s data-b="${b.id}" style="background:${b.primary ? COL[n] : "#3a3a48"}"></s>`).join("")}</div>`;
+        wrap.appendChild(el);
+      });
+      document.getElementById("en-cap").innerHTML = `<b>${SC.blocks.length} blocks</b> · <b>×${SC.replication}</b> replicas · <b>4 nodes</b> · map → shuffle → reduce`;
+      const num = document.getElementById("en-num");
+      const ease = gsap.parseEase("power3.out");
+      const clock = { t: 0 };
+      const draw = (t) => { const k = ease(Math.max(0, Math.min(1, (t - 0.25) / 0.8))); num.textContent = Math.round(SC.events * k).toLocaleString("en-US"); };
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo(clock, { t: 0 }, { t: 4.21, duration: 4.21, ease: "none", onUpdate: () => draw(clock.t) }, 0);
+      tl.fromTo("#en-t span", { opacity: 0, y: 14, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.2, ease: "power4.out", stagger: 0.05 }, 0.05);
+      tl.fromTo(".nd", { opacity: 0, y: 40, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45, ease: "expo.out", stagger: 0.08 }, 1.0);
+      tl.fromTo(".nd .blks s", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.25, ease: "back.out(2)", stagger: { each: 0.012, from: "random" } }, 2.05);
+      tl.fromTo("#en-cap", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.3, ease: "power4.out" }, 0.75);
+      tl.to(["#en-t", ".nd", "#en-cap"], { opacity: 0, filter: "blur(10px)", duration: 0.22, ease: "power3.in", stagger: 0.012 }, 3.96);
+      draw(0);
+      window.__timelines["eng"] = tl;
+    })();
+  </script>
+</template>

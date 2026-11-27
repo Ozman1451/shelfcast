@@ -167,7 +167,7 @@ async function mockUpload(input: UploadInput) {
   for await (const chunk of input.stream) {
     read += (chunk as Buffer).length;
     input.onProgress?.(input.size ? Math.min(99, Math.round((read / input.size) * 100)) : 50);
-    await new Promise((r) => setTimeout(r, 15));
+    await new Promise((r) => setTimeout(r, Number(process.env.MOCK_UPLOAD_DELAY_MS ?? 15)));
   }
   if (/\bfail\b/i.test(input.title)) throw new Error("Demo mode: simulated YouTube error (title contains 'fail')");
   const id = "demo" + randomBytes(4).toString("hex");

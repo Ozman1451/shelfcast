@@ -26,7 +26,7 @@ _Video coming soon (`docs/media/brag.mp4`)._
 | **Analytics** | Views, likes and comments refresh hourly from the YouTube Data API, with a chart per video. Engine insights show views per day, top products, the best tags and a **heatmap of when to publish**. |
 | **ShelfCast Engine** | A simulated distributed cluster with an HDFS-style block store, replication, data-local MapReduce, heartbeats and fault recovery. A live console lets you run jobs on 1–8 nodes and **kill a node mid-job**. |
 
-The best publishing slot the engine finds goes straight back into the product: the schedule form offers it as a one-tap suggestion ("Best time for your audience: Sat 20:00, 4.7× your average views").
+The best publishing slot the engine finds goes straight back into the product: the schedule form offers it as a one-tap suggestion (for example "Best time for your audience: Sat 21:00, 4.2× your average views").
 
 ## Architecture
 
@@ -126,7 +126,7 @@ Dataset: **5,000,165 events** (403 MB, 28 blocks of 16 MB, replication ×2) · m
 | 8 | 13.18 s | 379,260 events/s | ×1.93 | ❌ |
 <!-- bench:end -->
 
-The speedup flattens past 4 nodes because the benchmark machine has 4 CPU cores. With 8 nodes, two threads share each core, which is the same reason a real cluster scales by adding machines rather than threads.
+Read this table with the hardware in mind: the benchmark laptop's i5-7300U has **2 physical cores** (4 hyper-threads). The ceiling is therefore about ×2, and 4 or 8 nodes mostly share those two cores. With 8 nodes, coordination and shuffle overhead outweigh the extra threads. A real cluster scales by adding *machines*, each with its own cores and disks. Every row, including 8 nodes, produces output that matches the ingest checksums exactly.
 
 ## Tech stack
 

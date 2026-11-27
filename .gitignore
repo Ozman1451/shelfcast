@@ -46,8 +46,9 @@ uploads/
 engine-data/
 .env
 !.env.example
-brag-output/work/
+brag-output/work/raw/
 brag-output/composition/renders/
 *.log
 docs/screens/
 .test-engine-data/
+brag-output/composition/.hyperframes/

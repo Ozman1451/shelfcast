@@ -1,0 +1,26 @@
+<template>
+  <style>
+    @font-face { font-family: "Geist"; src: url("assets/fonts/geist-latin.woff2") format("woff2"); font-weight: 100 900; }
+    #root { position: absolute; inset: 0; font-family: "Geist", sans-serif; color: #eeeef3; }
+    #kill-chip { position: absolute; left: 192px; top: 58px; display: flex; align-items: center; gap: 14px; font-size: 32px; font-weight: 600; letter-spacing: -0.015em; }
+    #kill-chip b { width: 14px; height: 14px; border-radius: 4px; background: linear-gradient(135deg, #ff5a5f, #ffb547); box-shadow: 0 0 14px #ff5a5f; }
+    #kill-chip em { font-style: normal; color: #a9a9b8; font-weight: 450; }
+    #kill-frame { position: absolute; left: 192px; top: 132px; width: 1536px; height: 864px; border-radius: 20px; overflow: hidden; border: 1.5px solid #2c2c3a; box-shadow: 0 40px 120px rgba(0,0,0,.6), 0 0 80px rgba(255,90,95,.12); }
+    #kill-video { position: absolute; left: 0; top: 0; width: 1536px; height: 864px; object-fit: cover; }
+  </style>
+  <div id="root" data-composition-id="kill" data-width="1920" data-height="1080">
+    <div id="kill-chip"><b></b>Kill a node mid-job <em>· it re-runs from replicas, output still verified · 2× speed</em></div>
+    <div id="kill-frame">
+      <video id="kill-video" class="clip" data-start="0" data-duration="8.42" data-media-start="0" data-track-index="2" muted playsinline src="assets/clips/kill.mp4"></video>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#kill-frame", { opacity: 0, scale: 1.05, filter: "blur(10px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.55, ease: "expo.out" }, 0);
+      tl.fromTo("#kill-chip", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" }, 0.22);
+      tl.to(["#kill-frame", "#kill-chip"], { opacity: 0, filter: "blur(8px)", duration: 0.2, ease: "power3.in" }, 8.42 - 0.23);
+      window.__timelines["kill"] = tl;
+    })();
+  </script>
+</template>

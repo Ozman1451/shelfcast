@@ -1,0 +1,12 @@
+import { chromium } from "playwright";
+import { join, dirname } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+const HERE = dirname(fileURLToPath(import.meta.url));
+const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome" });
+const p = await b.newPage({ viewport: { width: 1200, height: 450 }, deviceScaleFactor: 2 });
+await p.goto(pathToFileURL(join(HERE, "banner.html")).href);
+await p.evaluate(() => document.fonts.ready);
+await p.waitForTimeout(300);
+await p.screenshot({ path: join(HERE, "../../docs/media/banner.png") });
+await b.close();
+console.log("docs/media/banner.png");

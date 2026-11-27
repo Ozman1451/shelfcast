@@ -1,0 +1,42 @@
+<template>
+  <style>
+    @font-face { font-family: "Geist"; src: url("assets/fonts/geist-latin.woff2") format("woff2"); font-weight: 100 900; }
+    @font-face { font-family: "Geist Mono"; src: url("assets/fonts/geist-mono-latin.woff2") format("woff2"); font-weight: 100 900; }
+    #root { position: absolute; inset: 0; font-family: "Geist", sans-serif; color: #eeeef3; }
+    .g { background: linear-gradient(90deg, #ff5a5f, #ffb547); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    #hk-label { position: absolute; left: 0; right: 0; top: 150px; text-align: center; font-family: "Geist Mono", monospace; font-size: 28px; letter-spacing: 0.22em; color: #8b8b9c; text-transform: uppercase; }
+    #hk-cards { position: absolute; left: 0; right: 0; top: 230px; display: flex; justify-content: center; gap: 36px; }
+    .hk-card { width: 300px; border-radius: 22px; overflow: hidden; background: #13131b; border: 1.5px solid #2a2a36; box-shadow: 0 24px 60px rgba(0,0,0,.55); }
+    .hk-card img { display: block; width: 300px; height: 300px; object-fit: cover; }
+    .hk-card p { padding: 14px 18px; font-size: 28px; font-weight: 560; letter-spacing: -0.01em; }
+    .hk-card span { display: block; font-family: "Geist Mono", monospace; font-size: 28px; color: #ffb547; margin-top: 4px; font-weight: 400; }
+    #hk-q { position: absolute; left: 0; right: 0; top: 760px; text-align: center; font-size: 92px; font-weight: 650; letter-spacing: -0.035em; }
+    #hk-q span { display: inline-block; }
+  </style>
+  <div id="root" data-composition-id="hook" data-width="1920" data-height="1080">
+    <div id="hk-label">Your shop · 4 products · 7 videos</div>
+    <div id="hk-cards">
+      <div class="hk-card"><img src="assets/img/bag-front.jpg" /><p>Leather Tote<span>Rs 8,900</span></p></div>
+      <div class="hk-card"><img src="assets/img/earrings-front.jpg" /><p>Silver Jhumkas<span>Rs 3,450</span></p></div>
+      <div class="hk-card"><img src="assets/img/attar-front.jpg" /><p>Oud &amp; Rose Attar<span>Rs 2,200</span></p></div>
+      <div class="hk-card"><img src="assets/img/candle-front.jpg" /><p>Soy Candle<span>Rs 1,800</span></p></div>
+    </div>
+    <h1 id="hk-q"><span>Who</span> <span>uploads</span> <span>them</span> <span>at</span> <span class="g">8 pm?</span></h1>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      // poster: frame 0 shows the whole hook (social thumbnail), then it builds from empty
+      tl.set(["#hk-label", ".hk-card", "#hk-q span"], { opacity: 1 }, 0);
+      tl.set(["#hk-label", ".hk-card", "#hk-q span"], { opacity: 0 }, 0.034);
+      tl.fromTo("#hk-label", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.3, ease: "power4.out", immediateRender: false }, 0.08);
+      [0.54, 0.8, 1.07, 1.33].forEach((t, i) => {
+        tl.fromTo(".hk-card:nth-child(" + (i + 1) + ")", { opacity: 0, y: 60, rotate: i % 2 ? 3 : -3, scale: 0.92, filter: "blur(6px)" },
+          { opacity: 1, y: 0, rotate: 0, scale: 1, filter: "blur(0px)", duration: 0.5, ease: "expo.out", immediateRender: false }, t - 0.03);
+      });
+      tl.fromTo("#hk-q span", { opacity: 0, y: 14, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.2, ease: "power4.out", stagger: 0.07, immediateRender: false }, 2.1);
+      tl.to(["#hk-label", ".hk-card", "#hk-q"], { opacity: 0, filter: "blur(10px)", duration: 0.22, ease: "power3.in", stagger: 0.015 }, 3.95);
+      window.__timelines["hook"] = tl;
+    })();
+  </script>
+</template>

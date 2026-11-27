@@ -1,0 +1,28 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; }
+    #bg-a, #bg-b { position: absolute; border-radius: 50%; }
+    #bg-a { width: 1500px; height: 1100px; left: -420px; top: -520px; background: radial-gradient(closest-side, rgba(255, 90, 95, 0.2), rgba(255, 90, 95, 0) 100%); }
+    #bg-b { width: 1500px; height: 1100px; right: -460px; bottom: -560px; background: radial-gradient(closest-side, rgba(255, 181, 71, 0.14), rgba(255, 181, 71, 0) 100%); }
+    #bg-grid { position: absolute; inset: 0; background-image: linear-gradient(#ffffff07 1px, transparent 1px), linear-gradient(90deg, #ffffff07 1px, transparent 1px); background-size: 64px 64px; -webkit-mask-image: radial-gradient(ellipse at center, #000 20%, transparent 75%); }
+  </style>
+  <div id="root" data-composition-id="bg" data-width="1920" data-height="1080" data-layout-ignore>
+    <div id="bg-grid"></div><div id="bg-a"></div><div id="bg-b"></div>
+  </div>
+  <script>
+    (function () {
+      // the coral/amber glow breathes with the bass of the music bed (BP_BASS, 30 fps)
+      const bass = window.BP_BASS || [];
+      const tl = gsap.timeline({ paused: true });
+      const D = 46.8, STEP = 1 / 6;
+      const at = (t) => { const f = Math.round(t * 30); let s = 0, n = 0; for (let i = f - 3; i <= f + 3; i++) if (bass[i] != null) { s += bass[i]; n++; } return n ? s / n : 0; };
+      tl.set(["#bg-a", "#bg-b"], { opacity: 0.75, scale: 1 }, 0);
+      for (let t = 0; t < D - STEP; t += STEP) {
+        const e = at(t + STEP);
+        tl.to("#bg-a", { opacity: 0.66 + e * 0.34, scale: 1 + e * 0.04, duration: STEP, ease: "none" }, t);
+        tl.to("#bg-b", { opacity: 0.6 + e * 0.38, scale: 1 + e * 0.035, duration: STEP, ease: "none" }, t);
+      }
+      window.__timelines["bg"] = tl;
+    })();
+  </script>
+</template>
