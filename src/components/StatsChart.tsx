@@ -11,9 +11,9 @@ export function StatsChart({ data, height = 220, dataKey = "views" }: { data: { 
         </defs>
         <CartesianGrid stroke="#262632" vertical={false} />
         <XAxis dataKey="t" tick={{ fill: "#8b8b9c", fontSize: 11 }} tickLine={false} axisLine={false} minTickGap={24} />
-        <YAxis tick={{ fill: "#8b8b9c", fontSize: 11 }} tickLine={false} axisLine={false} width={48} />
+        <YAxis tick={{ fill: "#8b8b9c", fontSize: 11 }} tickLine={false} axisLine={false} width={44} tickFormatter={(v: number) => new Intl.NumberFormat("en", { notation: "compact" }).format(v)} />
         <Tooltip contentStyle={{ background: "#13131b", border: "1px solid #262632", borderRadius: 8, fontSize: 12 }} />
-        <Area type="monotone" dataKey={dataKey} stroke="#ff5a5f" strokeWidth={2} fill="url(#g)" />
+        <Area animationDuration={700} type="monotone" dataKey={dataKey} stroke="#ff5a5f" strokeWidth={2} fill="url(#g)" />
       </AreaChart>
     </ResponsiveContainer>
   );

@@ -63,7 +63,7 @@ export function PostForm({ init }: { init: PostFormInit }) {
         <Card className="space-y-4">
           <div><Label>Channel</Label>
             {init.channels.length ? (
-              <Select name="channelId" defaultValue={init.channelId ?? init.channels[0].id}>{init.channels.map((c) => <option key={c.id} value={c.id}>{c.title}{c.isDemo ? " (demo)" : ""}</option>)}</Select>
+              <Select name="channelId" defaultValue={init.channelId ?? init.channels[0].id}>{init.channels.map((c) => <option key={c.id} value={c.id}>{c.title}{c.isDemo && !/demo/i.test(c.title) ? " (demo)" : ""}</option>)}</Select>
             ) : <p className="text-sm text-bad">No channel connected. <a className="underline" href="/app/settings">Connect YouTube</a></p>}
           </div>
           <div>
