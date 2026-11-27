@@ -1,5 +1,5 @@
 {
-  "measuredAt": "2026-11-27T06:12:53.079Z",
+  "measuredAt": "2026-11-27T06:28:25.798Z",
   "cpu": "Intel(R) Core(TM) i5-7300U CPU @ 2.60GHz",
   "cores": 4,
   "memGB": 15,
@@ -10,38 +10,38 @@
   "rows": [
     {
       "nodes": 1,
-      "seconds": 19.79,
-      "records": 5000165,
-      "bytes": 422883787,
-      "recordsPerSec": 252610,
+      "seconds": 20.24,
+      "records": 5000167,
+      "bytes": 431022984,
+      "recordsPerSec": 246995,
       "speedup": 1,
       "verified": true
     },
     {
       "nodes": 2,
-      "seconds": 14.97,
-      "records": 5000165,
-      "bytes": 422883787,
-      "recordsPerSec": 333901,
-      "speedup": 1.32,
+      "seconds": 13.14,
+      "records": 5000167,
+      "bytes": 431022984,
+      "recordsPerSec": 380443,
+      "speedup": 1.54,
       "verified": true
     },
     {
       "nodes": 4,
-      "seconds": 12.55,
-      "records": 5000165,
-      "bytes": 422883787,
-      "recordsPerSec": 398261,
-      "speedup": 1.58,
+      "seconds": 12.6,
+      "records": 5000167,
+      "bytes": 431022984,
+      "recordsPerSec": 396933,
+      "speedup": 1.61,
       "verified": true
     },
     {
       "nodes": 8,
-      "seconds": 14.28,
-      "records": 5000165,
-      "bytes": 422883787,
-      "recordsPerSec": 350176,
-      "speedup": 1.39,
+      "seconds": 13.03,
+      "records": 5000167,
+      "bytes": 431022984,
+      "recordsPerSec": 383743,
+      "speedup": 1.55,
       "verified": true
     }
   ]

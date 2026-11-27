@@ -116,14 +116,14 @@ flowchart LR
 The same job over the same data on 1, 2, 4 and 8 nodes (`make bench`):
 
 <!-- bench:start -->
-Dataset: **5,000,165 events** (403 MB, 28 blocks of 16 MB, replication ×2) · machine: Intel(R) Core(TM) i5-7300U CPU @ 2.60GHz, 4 cores, 15 GB RAM · best of 2 runs · measured 2026-11-27
+Dataset: **5,000,167 events** (411 MB, 28 blocks of 16 MB, replication ×2) · machine: Intel(R) Core(TM) i5-7300U CPU @ 2.60GHz, 4 logical cores (2 physical on this CPU), 15 GB RAM · best of 3 runs · measured 2026-11-27
 
 | Nodes | Wall time | Throughput | Speedup | Output verified |
 |---:|---:|---:|---:|:---:|
-| 1 | 25.39 s | 196,950 events/s | ×1.00 | ✅ |
-| 2 | 12.54 s | 398,737 events/s | ×2.02 | ✅ |
-| 4 | 12.28 s | 407,146 events/s | ×2.07 | ❌ |
-| 8 | 13.18 s | 379,260 events/s | ×1.93 | ❌ |
+| 1 | 20.24 s | 246,995 events/s | ×1.00 | ✅ |
+| 2 | 13.14 s | 380,443 events/s | ×1.54 | ✅ |
+| 4 | 12.60 s | 396,933 events/s | ×1.61 | ✅ |
+| 8 | 13.03 s | 383,743 events/s | ×1.55 | ✅ |
 <!-- bench:end -->
 
 Read this table with the hardware in mind: the benchmark laptop's i5-7300U has **2 physical cores** (4 hyper-threads). The ceiling is therefore about ×2, and 4 or 8 nodes mostly share those two cores. With 8 nodes, coordination and shuffle overhead outweigh the extra threads. A real cluster scales by adding *machines*, each with its own cores and disks. Every row, including 8 nodes, produces output that matches the ingest checksums exactly.

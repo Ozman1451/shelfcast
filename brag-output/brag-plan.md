@@ -18,7 +18,7 @@ Landscape 1920×1080, 30 fps, 46.8 s. Same family look as the Budget Pilot film 
 | 3 | Schedule (real app) | 10.54–16.86 | Video library → Schedule. The form is pre-filled from the product; the best-time suggestion is tapped, then Schedule, which opens the post page. ×1.27 speed. | |
 | 4 | Publish (real app) | 16.86–23.17 | A draft → **Publish now**. The worker claims it, streams it from storage and uploads it; the page goes Published with the YouTube link and the activity log. ×1.35 speed. | |
 | 5 | Engine | 23.17–27.38 | "Then it learns from **5,000,167** events" (the counter rolls). Four node cards fill with the real block placement (primary replicas in the node colour, second replicas grey). | soft impact, chip stack |
-| 6 | Kill a node (real app) | 27.38–35.80 | Engine console: run on 4 nodes, kill node-2 mid-map, node-2 declared dead, tasks re-run from replicas, the output is verified. ×3.2 speed (stated on screen). | |
+| 6 | Kill a node (real app) | 27.38–35.80 | Engine console: run on 4 nodes, kill node-2 mid-map, node-2 declared dead, tasks re-run from replicas, the output is verified. ×3.2 speed (the on-screen chip says "3× speed"). | |
 | 7 | Insight | 35.80–40.01 | "Best time to post: **Sat 21:00** · 4.2× your average views", with the demo seller's real day × hour heatmap and a ring on the winning cell. | soft heavy impact |
 | 8 | Outro | 40.01–46.80 | "Make the video. **We'll post it.**" Wordmark on the beat (42.12), then the stack line and the credit. The music fades. | bell |
 
