@@ -8,12 +8,14 @@ describe("ShelfCast Engine (integration)", () => {
     await seed({ events: 400_000, replication: 2, blockMB: 2, log: () => undefined });
   });
 
-  it("produces identical, verified results on 1 and 4 nodes", async () => {
+  it("produces identical, verified results on 1, 4 and 8 nodes", async () => {
     const one = await runJob({ jobId: "t1", nodes: 1, quiet: true });
-    const four = await runJob({ jobId: "t4", nodes: 4, quiet: true });
     expect(one.summary.verified).toBe(true);
-    expect(four.summary.verified).toBe(true);
-    expect(four.results).toEqual(one.results);
+    for (const n of [4, 8]) {
+      const r = await runJob({ jobId: `t${n}`, nodes: n, quiet: true });
+      expect(r.summary.verified).toBe(true); // regression: every reduce partition must be committed
+      expect(r.results).toEqual(one.results);
+    }
   });
 
   it("survives a node crash with replication ×2 and gives the same output", async () => {

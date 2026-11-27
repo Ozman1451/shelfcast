@@ -138,10 +138,15 @@ export async function runJob(opts: RunOptions): Promise<{ results: Map<string, V
     }
   }
 
+  const committed = new Set<string>();
   async function commitReduce(t: Task) {
     const entries: [string, Vec][] = JSON.parse(await fs.readFile(t.outputs![0], "utf8"));
+    if (committed.has(t.id)) return; // a re-executed reduce: its partition is already in
     for (const [k, v] of entries) results.set(k, v);
-    if (reduceTasks.every((r) => r.status === "done")) {
+    committed.add(t.id);
+    // finish only when every partition is *committed*, not merely reported done:
+    // commits read files asynchronously and can complete out of order
+    if (committed.size === reduceTasks.length) {
       state.phase = "commit";
       finish();
     }
@@ -176,7 +181,7 @@ export async function runJob(opts: RunOptions): Promise<{ results: Map<string, V
       n.current.status = "pending"; n.current.node = null; n.current = null; state.rescheduled++;
     }
     // map output on its scratch disk is gone: re-run those map tasks unless every reduce is done
-    if (!reduceTasks.every((r) => r.status === "done")) {
+    if (committed.size < reduceTasks.length) {
       for (const t of mapTasks) {
         if (t.status === "done" && t.node === n.view.id) {
           t.status = "pending"; t.node = null; state.rescheduled++;
