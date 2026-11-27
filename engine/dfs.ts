@@ -12,7 +12,7 @@ import { promises as fs, createWriteStream, type WriteStream } from "node:fs";
 import path from "node:path";
 
 export const DISKS = 8;
-export const ROOT = path.resolve(process.cwd(), "engine-data");
+export const ROOT = path.resolve(process.env.ENGINE_DATA_DIR ?? path.join(process.cwd(), "engine-data"));
 export const NAMENODE = path.join(ROOT, "namenode.json");
 
 export interface BlockMeta {

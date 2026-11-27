@@ -94,6 +94,9 @@ export async function runJob(opts: RunOptions): Promise<{ results: Map<string, V
   say(`cluster up: ${N} node(s), ${nn.blocks.length} blocks, replication ×${nn.replication}`);
 
   const alive = () => nodes.filter((n) => n.view.status !== "dead");
+  /** a crashed machine can't serve its disks, even before the heartbeat timeout declares it dead */
+  const unreachable = new Set<number>();
+  const serving = (node: number) => nodes[node].view.status !== "dead" && !unreachable.has(node);
   const holders = (t: Task) => (t.replicas ?? []).map((d) => nodeOfDisk(d, N));
 
   function onMessage(n: Internal, m: { type: string; [k: string]: unknown }) {
@@ -157,6 +160,7 @@ export async function runJob(opts: RunOptions): Promise<{ results: Map<string, V
     const n = nodes[id];
     if (!n || n.view.status === "dead") return;
     say(`💥 node-${id} stops responding (${why})`, "warn");
+    unreachable.add(id);
     n.worker.postMessage({ type: "crash" });
   }
 
@@ -200,7 +204,7 @@ export async function runJob(opts: RunOptions): Promise<{ results: Map<string, V
     if (t.kind === "map") {
       const b = blocks.get(t.block!)!;
       const localDisk = b.replicas.find((d) => nodeOfDisk(d, N) === n.view.id);
-      const disk = localDisk ?? b.replicas.find((d) => nodes[nodeOfDisk(d, N)].view.status !== "dead")!;
+      const disk = localDisk ?? b.replicas.find((d) => serving(nodeOfDisk(d, N)))!;
       if (localDisk == null) state.remoteReads++; else n.view.localTasks++;
       msg = { kind: "map", taskId: t.id, blockFile: blockPath(disk, b.file), partitions: N, jobId: opts.jobId };
     } else {
@@ -224,7 +228,7 @@ export async function runJob(opts: RunOptions): Promise<{ results: Map<string, V
       if (mapsLeft) {
         const pending = mapTasks.filter((x) => x.status === "pending");
         t = pending.find((x) => holders(x).includes(n.view.id)) // data-local
-          ?? pending.find((x) => holders(x).every((h) => nodes[h].view.status === "dead" || nodes[h].view.status !== "idle")); // remote, only if no idle holder
+          ?? pending.find((x) => holders(x).some(serving) && holders(x).every((h) => !serving(h) || nodes[h].view.status !== "idle")); // remote read, only when no idle holder
       } else {
         t = reduceTasks.find((x) => x.status === "pending");
       }
