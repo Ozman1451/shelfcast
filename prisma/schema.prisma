@@ -1,0 +1,240 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ImageAngle {
+  FRONT
+  BACK
+  LEFT
+  RIGHT
+  TOP
+  DETAIL
+  LIFESTYLE
+  OTHER
+}
+
+enum Privacy {
+  public
+  unlisted
+  private
+}
+
+enum PostStatus {
+  DRAFT
+  SCHEDULED
+  PENDING
+  UPLOADING
+  PUBLISHED
+  FAILED
+}
+
+enum EngineJobStatus {
+  QUEUED
+  RUNNING
+  SUCCEEDED
+  FAILED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  shopName     String?
+  shopUrl      String?
+  whatsapp     String?
+  defaultCta   String?  @default("Order now: tap the link below 👇")
+  timezone     String   @default("Asia/Karachi")
+  createdAt    DateTime @default(now())
+
+  channels YouTubeChannel[]
+  products Product[]
+  videos   Video[]
+  posts    ScheduledPost[]
+}
+
+model YouTubeChannel {
+  id              String    @id @default(cuid())
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  channelId       String
+  title           String
+  thumbnailUrl    String?
+  /// AES-256-GCM encrypted (iv.tag.ciphertext, base64)
+  refreshTokenEnc String?
+  accessTokenEnc  String?
+  tokenExpiry     DateTime?
+  scopes          String?
+  isDemo          Boolean   @default(false)
+  createdAt       DateTime  @default(now())
+
+  posts ScheduledPost[]
+
+  @@unique([userId, channelId])
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  price       String?
+  description String   @default("")
+  category    String?
+  tags        String[]
+  shopLink    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  images ProductImage[]
+  videos Video[]
+}
+
+model ProductImage {
+  id        String     @id @default(cuid())
+  productId String
+  product   Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  storageKey String
+  angle     ImageAngle @default(OTHER)
+  order     Int        @default(0)
+  createdAt DateTime   @default(now())
+}
+
+model Video {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId   String?
+  product     Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  title       String
+  storageKey  String
+  fileName    String
+  contentType String   @default("video/mp4")
+  sizeBytes   BigInt
+  durationSec Float?
+  folder      String?
+  createdAt   DateTime @default(now())
+
+  posts ScheduledPost[]
+}
+
+model ScheduledPost {
+  id             String     @id @default(cuid())
+  userId         String
+  user           User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  videoId        String
+  video          Video      @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  channelId      String
+  channel        YouTubeChannel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  title          String
+  description    String
+  tags           String[]
+  privacy        Privacy    @default(public)
+  categoryId     String     @default("22")
+  madeForKids    Boolean    @default(false)
+  thumbnailKey   String?
+  publishAt      DateTime
+  status         PostStatus @default(SCHEDULED)
+  attempts       Int        @default(0)
+  nextAttemptAt  DateTime?
+  lastError      String?
+  youtubeVideoId String?
+  youtubeUrl     String?
+  publishedAt    DateTime?
+  progress       Int        @default(0)
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  stats VideoStats[]
+  logs  PostLog[]
+
+  @@index([status, publishAt])
+}
+
+model PostLog {
+  id        String        @id @default(cuid())
+  postId    String
+  post      ScheduledPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  level     String        @default("info")
+  message   String
+  createdAt DateTime      @default(now())
+}
+
+model VideoStats {
+  id        String        @id @default(cuid())
+  postId    String
+  post      ScheduledPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  views     Int
+  likes     Int
+  comments  Int
+  fetchedAt DateTime      @default(now())
+
+  @@index([postId, fetchedAt])
+}
+
+// ───────────── ShelfCast Engine (simulated distributed MapReduce) ─────────────
+
+model EngineJob {
+  id          String          @id @default(cuid())
+  status      EngineJobStatus @default(QUEUED)
+  nodes       Int             @default(4)
+  replication Int             @default(2)
+  failNode    Int?
+  killNodes   Int[]
+  /// live cluster state: nodes, tasks, phase, progress (JSON)
+  state       Json?
+  /// summary: records, durations, throughput, verified
+  summary     Json?
+  error       String?
+  trigger     String          @default("dashboard")
+  createdAt   DateTime        @default(now())
+  startedAt   DateTime?
+  finishedAt  DateTime?
+}
+
+model BenchRun {
+  id          String   @id @default(cuid())
+  nodes       Int
+  records     Int
+  bytes       BigInt
+  seconds     Float
+  speedup     Float
+  recordsPerSec Float
+  createdAt   DateTime @default(now())
+}
+
+model DailyStat {
+  sellerId  String
+  productId String
+  day       String
+  views     Int
+  likes     Int
+  comments  Int
+
+  @@id([sellerId, productId, day])
+}
+
+model TagStat {
+  sellerId String
+  tag      String
+  views    Int
+  likes    Int
+  posts    Int
+
+  @@id([sellerId, tag])
+}
+
+model HourStat {
+  sellerId String
+  dow      Int
+  hour     Int
+  views    Int
+  posts    Int
+
+  @@id([sellerId, dow, hour])
+}
